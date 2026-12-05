@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0e0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="313">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>313</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: stern, quiet, monastic — a vow kept daily, no cheerleading.
+   IDEA: a prisoner's tally wall / a chain of 313 marks you either strike or break.
+   PICTURE: the 313-mark chain itself, large, every day a mark.
+   COLOUR and TYPE: ink black and bone, one vermilion for breaks; Big Shoulders Display numerals + Inter.
+   LAYOUT: today's vow on the left, the chain on the right; stacks on phone. */
+:root{color-scheme:light dark;--bg:light-dark(#efeae0,#0f0e0c);--ink:light-dark(#141310,#ece6d8);--soft:light-dark(#6d675c,#8f897c);--line:light-dark(#d9d2c3,#2a2824);--card:light-dark(#f8f5ee,#181714);--red:light-dark(#d4361c,#ff5a3c);--fut:light-dark(#ddd6c7,#26241f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:6px}
+.num{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;line-height:.9;letter-spacing:-.01em}
+.muted{color:var(--soft)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:calc(clamp(18px,3vw,40px) + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(16px,3vw,32px)}
+.brand{font-size:28px}
+.sync{font-size:13px;color:var(--soft);display:flex;align-items:center;gap:8px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--soft)}
+.sync.ok .dot{background:var(--ink)}.sync.bad .dot{background:var(--red)}
+</style>
+<div class="wrap">
+<header class="top">
+  <div class="num brand">313</div>
+  <div class="sync" id="sync"><span class="dot"></span><span id="syncTxt">Loading…</span></div>
+</header>
+
+<style>
+.onb{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;min-height:70vh}
+.onb h1{font-size:clamp(120px,22vw,260px);margin:0}
+.onb .lead{font-size:20px;margin:8px 0 0;max-width:30ch}
+.vows{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:14px}
+.vows li{display:flex;gap:14px;align-items:baseline;font-size:18px;font-weight:600;border-bottom:1px solid var(--line);padding-bottom:14px}
+.vows li span{font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:22px;width:22px;color:var(--soft)}
+.field{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:20px}
+.field label{font-weight:600}
+input[type=date],input[type=text]{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:16px;min-height:44px}
+.big{display:block;width:100%;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px;padding:16px;border-radius:14px;min-height:52px}
+@media(max-width:760px){.onb{grid-template-columns:1fr;min-height:0}}
+</style>
+<section class="onb hide" id="onb">
+  <div>
+    <h1 class="num">313</h1>
+    <p class="lead muted">313 days. Every rule, every day. Break one and the chain starts over.</p>
+  </div>
+  <div>
+    <ol class="vows">
+      <li><span>1</span>No PMO</li>
+      <li><span>2</span>45 minutes of physical activity, daily</li>
+      <li><span>3</span>8 hours of work, Monday to Friday</li>
+      <li><span>4</span>Plan the day. Execute the plan.</li>
+    </ol>
+    <div class="field"><label for="startIn">Day 1</label><input type="date" id="startIn"></div>
+    <button class="big" id="beginBtn">Begin</button>
+  </div>
+</section>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:900px){.main{grid-template-columns:1fr}}
+.hero{display:flex;align-items:flex-end;gap:10px}
+.hero .n{font-size:clamp(96px,14vw,150px)}
+.hero .of{font-size:34px;color:var(--soft);padding-bottom:10px}
+.bar{height:6px;background:var(--fut);border-radius:6px;overflow:hidden;margin:16px 0 8px}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:6px;transition:width .5s ease}
+.nav{display:flex;align-items:center;justify-content:space-between;margin:22px 0 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0}
+.nav button.arr{width:44px;height:44px;border-radius:50%;font-size:22px}
+.nav button.arr:disabled{opacity:.25;cursor:default}
+.nav .mid{text-align:center}
+.nav .lbl{font-weight:700;font-size:17px}
+.nav .back{font-size:13px;color:var(--soft);text-decoration:underline;min-height:24px}
+.pill{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;padding:5px 11px;border-radius:99px;margin:14px 0 18px;border:1px solid currentColor}
+.pill.won{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill.miss{color:var(--red)}
+.h{font-size:13px;font-weight:700;color:var(--soft);margin:22px 0 10px;display:flex;justify-content:space-between}
+.row{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;min-height:62px;width:100%;text-align:left}
+.chk{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--soft);display:grid;place-items:center;transition:background .15s}
+.chk.on{background:var(--ink);border-color:var(--ink)}
+.chk.on::after{content:"";width:9px;height:5px;border:2.5px solid var(--bg);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.row .t{flex:1}
+.row .t b{display:block;font-weight:600}
+.row .t small{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.ctr{display:flex;gap:8px}
+.ctr button{width:44px;height:44px;border-radius:50%;background:var(--fut);font-size:20px;font-weight:600}
+.ctr button:disabled{opacity:.3;cursor:default}
+.row.off{opacity:.45}
+.task .t{overflow-wrap:anywhere}
+.task.done .t{text-decoration:line-through;color:var(--soft)}
+.task .x{width:36px;height:36px;border-radius:50%;color:var(--soft);font-size:18px}
+.add{display:flex;gap:8px}
+.add input{flex:1}
+.add button{background:var(--ink);color:var(--bg);border-radius:12px;padding:0 18px;font-weight:700;min-height:44px}
+.lock{font-size:13px;color:var(--soft);margin-top:12px}
+.broken{border:1px solid var(--red);border-radius:14px;padding:16px;margin-bottom:20px}
+.broken b{color:var(--red)}
+.broken p{margin:4px 0 12px;font-size:15px;color:var(--soft)}
+.sbtn{border:1px solid var(--ink);border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px;min-height:44px}
+.sbtn.warn{border-color:var(--red);color:var(--red)}
+</style>
+<section class="main hide" id="main">
+  <div id="today"></div>
+
+  <style>
+  .chain{position:sticky;top:20px}
+  .stats{display:flex;flex-wrap:wrap;gap:clamp(16px,3vw,34px);margin-bottom:18px}
+  .stats div{font-size:13px;color:var(--soft)}
+  .stats b{display:block;font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:40px;line-height:1;color:var(--ink)}
+  .grid{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:clamp(4px,.7vw,7px)}
+  .grid button{aspect-ratio:1;border-radius:50%;background:var(--fut);position:relative}
+  .grid button.won{background:var(--ink)}
+  .grid button.miss{background:var(--red)}
+  .grid button.open{background:transparent;box-shadow:inset 0 0 0 2px var(--ink)}
+  .grid button.now::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--ink)}
+  .grid button.sel{transform:scale(1.25);z-index:1}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--soft);margin-top:16px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+  .range{font-size:13px;color:var(--soft);margin-top:6px}
+  .settings{margin-top:28px;border-top:1px solid var(--line);padding-top:18px;display:grid;gap:12px}
+  .tog{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:15px;min-height:44px}
+  .sw{width:50px;height:30px;border-radius:99px;background:var(--fut);position:relative;flex:none}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--bg);transition:left .2s;box-shadow:0 1px 3px #0004}
+  .sw.on{background:var(--ink)}.sw.on::after{left:23px}
+  .acts{display:flex;flex-wrap:wrap;gap:10px}
+  @media(max-width:520px){.grid{gap:4px}.chain{position:static}}
+  </style>
+  <aside class="chain">
+    <div class="stats" id="stats"></div>
+    <div class="grid" id="grid" aria-label="All 313 days"></div>
+    <div class="legend"><span><i style="background:var(--ink)"></i>Won</span><span><i style="background:var(--red)"></i>Missed</span><span><i style="box-shadow:inset 0 0 0 2px var(--ink)"></i>Open</span><span><i style="background:var(--fut)"></i>Ahead</span></div>
+    <div class="range" id="range"></div>
+    <div class="settings">
+      <div class="tog"><span>Planned tasks must be finished to win the day</span><button class="sw" id="tcSw" role="switch" aria-label="Planned tasks must be finished"></button></div>
+      <div class="acts">
+        <button class="sbtn" id="exportBtn">Download backup</button>
+        <button class="sbtn" id="importBtn">Restore backup</button>
+        <input type="file" id="importIn" accept=".json,application/json" class="hide">
+        <button class="sbtn warn" id="restartBtn">Restart from today</button>
+        <button class="sbtn warn" id="eraseBtn">Erase everything</button>
+      </div>
+      <div class="muted" style="font-size:13px" id="backupNote">Today and yesterday can be logged. Older days lock. Your days live in this browser only — download a backup now and then.</div>
+    </div>
+  </aside>
+</section>
+
+<style>
+.win{min-height:72vh;display:flex;flex-direction:column;justify-content:center;max-width:640px}
+.win h1{font-size:clamp(140px,26vw,300px);margin:0;animation:rise .8s cubic-bezier(.2,.8,.2,1)}
+.win p{font-size:20px;margin:8px 0 28px}
+@keyframes rise{from{transform:translateY(30px);opacity:0}}
+</style>
+<section class="win hide" id="win">
+  <h1 class="num">WIN</h1>
+  <div class="num" style="font-size:42px">313 / 313</div>
+  <p class="muted">Every rule, every day, for 313 days. You did what you said you would do.</p>
+  <div id="winRange" class="muted" style="font-size:14px;margin-bottom:24px"></div>
+  <button class="big" id="againBtn" style="max-width:360px">Start another 313</button>
+</section>
+</div>
+
+<script>
+{
+const TOTAL=313, ACT=45, WORK=8, KEY='313-state-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const diff=(a,b)=>Math.round((b-a)/864e5);
+const fmt=(d,o)=>d.toLocaleDateString(undefined,o||{day:'numeric',month:'short',year:'numeric'});
+
+let S={meta:{start:null,attempt:1,best:0,tasksCount:true},days:{}};
+let sel=null, db=null, uid=null, confirmKey=null, confirmTimer=null;
+
+try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.meta)S=c}catch(e){}
+
+const start=()=>S.meta.start?parse(S.meta.start):null;
+const dateOf=n=>addDays(start(),n-1);
+const dayNum=d=>diff(start(),d)+1;
+const last=()=>dateOf(TOTAL);
+const isWork=d=>d.getDay()>0&&d.getDay()<6;
+const rec=d=>S.days[keyOf(d)]||{clean:false,act:0,work:0,tasks:[]};
+const future=d=>d>today();
+const editable=d=>d<=today()&&d>=addDays(today(),-1);
+function complete(d){const r=rec(d);if(!r.clean||r.act<ACT)return false;if(isWork(d)&&r.work<WORK)return false;if(S.meta.tasksCount&&r.tasks.some(t=>!t.d))return false;return true}
+function status(d){if(future(d))return'future';if(complete(d))return'won';return editable(d)?'open':'miss'}
+const all=()=>Array.from({length:TOTAL},(_,i)=>dateOf(i+1));
+const clamp=d=>{if(!start())return d;const s=start(),e=last();return d<s?s:d>e?e:d};
+
+/* ---------- saving ---------- */
+const pending=new Map(); let writing=false, flushT=null;
+function setSync(cls,txt){$('sync').className='sync '+cls;$('syncTxt').textContent=txt}
+function cache(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function queue(docId,body){pending.set(docId,body);cache();if(!db)return;setSync('','Saving…');clearTimeout(flushT);flushT=setTimeout(flush,500)}
+async function flush(){
+  if(writing||!db)return;writing=true;
+  try{
+    while(pending.size){
+      const [id,body]=pending.entries().next().value;pending.delete(id);
+      const ref=db.collection('data/users/'+uid).doc(id);
+      try{body===null?await ref.delete():await ref.set(body)}
+      catch(e){if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,800+Math.random()*800));try{body===null?await ref.delete():await ref.set(body)}catch(e2){throw e2}}else throw e}
+    }
+    setSync('ok','Synced to your Claude account');
+  }catch(e){setSync('bad','Saved on this device only');}
+  writing=false;
+}
+const saveMeta=()=>queue('meta',{...S.meta});
+function saveDay(d){const k=keyOf(d);queue('d-'+k,{key:k,...S.days[k]})}
+function edit(d,fn){const k=keyOf(d);const r=JSON.parse(JSON.stringify(rec(d)));fn(r);S.days[k]=r;saveDay(d);render()}
+
+/* ---------- render ---------- */
+function render(){
+  const s=start();
+  $('onb').classList.toggle('hide',!!s);
+  if(!s){$('main').classList.add('hide');$('win').classList.add('hide');return}
+  const days=all(), st=days.map(status);
+  const won=st.filter(x=>x==='won').length, miss=st.filter(x=>x==='miss').length;
+  if(won===TOTAL){$('main').classList.add('hide');$('win').classList.remove('hide');$('winRange').textContent=fmt(s)+' → '+fmt(last());return}
+  $('win').classList.add('hide');$('main').classList.remove('hide');
+  if(!sel)sel=clamp(today());
+  renderToday(won,st);
+  $('stats').innerHTML=[[won,'won'],[TOTAL-won,'to go'],[miss,'missed'],[S.meta.attempt,'attempt'],[Math.max(S.meta.best,won),'best']].map(([v,l])=>`<div><b>${v}</b>${l}</div>`).join('');
+  const t=keyOf(today()), sk=keyOf(sel);
+  $('grid').innerHTML=days.map((d,i)=>{const k=keyOf(d);const c={won:'won',miss:'miss',open:'open',future:''}[st[i]];return `<button data-act="pick" data-k="${k}" class="${c}${k===t?' now':''}${k===sk?' sel':''}" title="Day ${i+1} · ${fmt(d,{weekday:'short',day:'numeric',month:'short'})}" aria-label="Day ${i+1}"></button>`}).join('');
+  $('range').textContent=fmt(s)+' → '+fmt(last());
+  $('tcSw').classList.toggle('on',S.meta.tasksCount);$('tcSw').setAttribute('aria-checked',S.meta.tasksCount);
+  $('restartBtn').textContent=confirmKey==='restart'?'Tap again to restart':'Restart from today';
+  $('eraseBtn').textContent=confirmKey==='erase'?'Tap again to erase all':'Erase everything';
+}
+
+function label(d){const t=today();if(+d===+t)return'Today';if(+d===+addDays(t,-1))return'Yesterday';if(+d===+addDays(t,1))return'Tomorrow';return fmt(d,{weekday:'long',day:'numeric',month:'short'})}
+const hrs=h=>Number.isInteger(h)?String(h):h.toFixed(1);
+
+function renderToday(won,st){
+  const d=sel, r=rec(d), ed=editable(d), fu=future(d), plan=ed||fu, n=dayNum(d), stt=status(d);
+  const firstMiss=st.indexOf('miss');
+  const pill={won:['won','DAY WON'],miss:['miss','MISSED'],future:['','PLANNING AHEAD'],open:['',+d===+today()?'IN PROGRESS':'GRACE PERIOD · finish before midnight']}[stt];
+  const canPrev=+d>+start(), canNext=+d<+last();
+  const ck=on=>`<span class="chk${on?' on':''}"></span>`;
+  const workRow=isWork(d)
+    ?`<div class="row">${ck(r.work>=WORK)}<div class="t"><b>Work</b><small>${hrs(r.work)} / ${WORK} hours</small></div><div class="ctr"><button data-act="work" data-v="-0.5" ${ed?'':'disabled'} aria-label="Less work">−</button><button data-act="work" data-v="0.5" ${ed?'':'disabled'} aria-label="More work">+</button></div></div>`
+    :`<div class="row off">${ck(true)}<div class="t"><b>Work</b><small>Weekend — not required</small></div></div>`;
+  $('today').innerHTML=`
+    ${firstMiss>=0?`<div class="broken"><b>Chain broken on Day ${firstMiss+1}</b><p>A win needs all ${TOTAL} days. Start again from Day 1 today.</p><button class="sbtn warn" data-act="restart">${confirmKey==='restart'?'Tap again to restart':'Restart from today'}</button></div>`:''}
+    <div class="hero"><span class="num n">${Math.max(n,1)}</span><span class="num of">/ ${TOTAL}</span></div>
+    <div class="bar"><i style="width:${(won/TOTAL*100).toFixed(2)}%"></i></div>
+    <div class="muted" style="font-size:14px">${won} won · ${TOTAL-won} to go</div>
+    <div class="nav"><button class="arr" data-act="step" data-v="-1" ${canPrev?'':'disabled'} aria-label="Previous day">‹</button>
+      <div class="mid"><div class="lbl">${esc(label(d))}</div>${+d!==+clamp(today())?'<button class="back" data-act="home">Back to today</button>':`<div class="muted" style="font-size:13px">${fmt(d,{weekday:'long'})}</div>`}</div>
+      <button class="arr" data-act="step" data-v="1" ${canNext?'':'disabled'} aria-label="Next day">›</button></div>
+    <span class="pill ${pill[0]}">${pill[1]}</span>
+    <div class="h"><span>Rules</span></div>
+    <button class="row" data-act="clean" ${ed?'':'disabled'}>${ck(r.clean)}<div class="t"><b>No PMO</b><small>${r.clean?'Clean today':ed?'Tap to confirm':'Not confirmed'}</small></div></button>
+    <div class="row">${ck(r.act>=ACT)}<div class="t"><b>Physical activity</b><small>${r.act} / ${ACT} minutes</small></div><div class="ctr"><button data-act="act" data-v="-15" ${ed?'':'disabled'} aria-label="Less activity">−</button><button data-act="act" data-v="15" ${ed?'':'disabled'} aria-label="More activity">+</button></div></div>
+    ${workRow}
+    <div class="h"><span>Plan</span><span>${S.meta.tasksCount?'must finish':'optional'}</span></div>
+    ${r.tasks.length===0&&!plan?'<div class="muted">Nothing was planned.</div>':''}
+    ${r.tasks.map(t=>`<div class="row task${t.d?' done':''}"><button data-act="tdone" data-id="${esc(t.id)}" ${ed?'':'disabled'} aria-label="Mark done">${ck(t.d)}</button><div class="t">${esc(t.t)}</div>${plan?`<button class="x" data-act="tdel" data-id="${esc(t.id)}" aria-label="Remove">×</button>`:''}</div>`).join('')}
+    ${plan?`<form class="add" id="addF"><input type="text" id="addIn" placeholder="${fu?'Plan ahead…':'Add to the plan…'}" autocomplete="off" maxlength="140"><button>Add</button></form>`:''}
+    ${!ed&&!fu?'<div class="lock">This day is locked.</div>':''}`;
+}
+
+/* ---------- actions ---------- */
+function arm(k){confirmKey=k;clearTimeout(confirmTimer);confirmTimer=setTimeout(()=>{confirmKey=null;render()},4000);render()}
+function restart(){const won=all().filter(d=>status(d)==='won').length;S.meta.best=Math.max(S.meta.best,won);S.meta.attempt++;S.meta.start=keyOf(today());sel=today();confirmKey=null;saveMeta();render()}
+async function erase(){
+  const ids=['meta',...Object.keys(S.days).map(k=>'d-'+k)];
+  S={meta:{start:null,attempt:1,best:0,tasksCount:true},days:{}};sel=null;confirmKey=null;
+  ids.forEach(id=>queue(id,null));render();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  const a=b.dataset.act, v=parseFloat(b.dataset.v);
+  if(a==='step'){sel=clamp(addDays(sel,v));render()}
+  else if(a==='home'){sel=clamp(today());render()}
+  else if(a==='pick'){sel=parse(b.dataset.k);render()}
+  else if(a==='clean')edit(sel,r=>r.clean=!r.clean);
+  else if(a==='act')edit(sel,r=>r.act=Math.min(600,Math.max(0,r.act+v)));
+  else if(a==='work')edit(sel,r=>r.work=Math.min(16,Math.max(0,r.work+v)));
+  else if(a==='tdone')edit(sel,r=>{const t=r.tasks.find(x=>x.id===b.dataset.id);if(t)t.d=!t.d});
+  else if(a==='tdel')edit(sel,r=>r.tasks=r.tasks.filter(x=>x.id!==b.dataset.id));
+  else if(a==='restart'){confirmKey==='restart'?restart():arm('restart')}
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='addF')return;e.preventDefault();
+  const t=$('addIn').value.trim();if(!t)return;
+  edit(sel,r=>r.tasks.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,d:false}));
+  $('addIn')?.focus();
+});
+$('restartBtn').onclick=()=>confirmKey==='restart'?restart():arm('restart');
+$('eraseBtn').onclick=()=>confirmKey==='erase'?erase():arm('erase');
+$('againBtn').onclick=restart;
+$('tcSw').onclick=()=>{S.meta.tasksCount=!S.meta.tasksCount;saveMeta();render()};
+$('startIn').value=keyOf(today());$('startIn').min=keyOf(today());
+$('beginBtn').onclick=()=>{const v=$('startIn').value;const d=v?parse(v):today();S.meta.start=keyOf(d<today()?today():d);sel=null;saveMeta();render()};
+
+/* refresh when the date rolls over */
+let lastDay=keyOf(today());
+setInterval(()=>{const k=keyOf(today());if(k!==lastDay){lastDay=k;sel=null;render()}},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){const k=keyOf(today());if(k!==lastDay){lastDay=k;sel=null}render()}});
+
+render();
+
+/* ---------- backup + offline ---------- */
+setSync('ok','Saved on this device');
+$('exportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='313-backup-'+keyOf(today())+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+$('importBtn').onclick=()=>$('importIn').click();
+$('importIn').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const x=JSON.parse(await f.text());
+    if(!x||!x.meta||typeof x.days!=='object')throw 0;
+    const N={meta:{start:null,attempt:1,best:0,tasksCount:true,...x.meta},days:{}};
+    for(const [k,r] of Object.entries(x.days)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!r)continue;
+      N.days[k]={clean:!!r.clean,act:+r.act||0,work:+r.work||0,tasks:Array.isArray(r.tasks)?r.tasks.map(t=>({id:String(t.id),t:String(t.t),d:!!t.d})):[]}}
+    S=N;sel=null;cache();render();$('backupNote').textContent='Backup restored.';
+  }catch(err){$('backupNote').textContent='That file is not a 313 backup.'}
+  e.target.value='';
+};
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
