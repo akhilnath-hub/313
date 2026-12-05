@@ -15,16 +15,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: stern, quiet, monastic — a vow kept daily, no cheerleading.
-   IDEA: a prisoner's tally wall / a chain of 313 marks you either strike or break.
-   PICTURE: the 313-mark chain itself, large, every day a mark.
-   COLOUR and TYPE: ink black and bone, one vermilion for breaks; Big Shoulders Display numerals + Inter.
-   LAYOUT: today's vow on the left, the chain on the right; stacks on phone. */
+/* VOICE: stern, quiet, monastic — a vow kept daily.
+   IDEA: a tally wall of 313 marks, plus a compass you must re-read.
+   PICTURE: the chain; today's vow card.
+   COLOUR and TYPE: ink and bone, vermilion for breaks; Big Shoulders Display + Inter.
+   LAYOUT: tabs Today / Compass / Review; today left, chain right; stacks on phone. */
 :root{color-scheme:light dark;--bg:light-dark(#efeae0,#0f0e0c);--ink:light-dark(#141310,#ece6d8);--soft:light-dark(#6d675c,#8f897c);--line:light-dark(#d9d2c3,#2a2824);--card:light-dark(#f8f5ee,#181714);--red:light-dark(#d4361c,#ff5a3c);--fut:light-dark(#ddd6c7,#26241f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-button,input{font:inherit;color:inherit}
+button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:6px}
 .num{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;line-height:.9;letter-spacing:-.01em}
@@ -37,16 +37,33 @@ button{cursor:pointer;border:0;background:none;padding:0}
 
 <style>
 .wrap{max-width:1180px;margin:0 auto;padding:calc(clamp(18px,3vw,40px) + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left))}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(16px,3vw,32px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(16px,3vw,28px);flex-wrap:wrap}
 .brand{font-size:28px}
+.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tabs button{padding:8px 14px;border-radius:9px;font-weight:600;font-size:14px;min-height:38px;position:relative}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.tabs button .due{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--red)}
 .sync{font-size:13px;color:var(--soft);display:flex;align-items:center;gap:8px}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--soft)}
-.sync.ok .dot{background:var(--ink)}.sync.bad .dot{background:var(--red)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ink)}
+input[type=date],input[type=time],input[type=text],textarea{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:16px;min-height:44px;width:100%}
+textarea{resize:vertical;min-height:72px;line-height:1.45}
+.big{display:block;width:100%;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px;padding:16px;border-radius:14px;min-height:52px}
+.big:disabled{opacity:.35;cursor:default}
+.sbtn{border:1px solid var(--ink);border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px;min-height:44px}
+.sbtn.warn{border-color:var(--red);color:var(--red)}
+.sbtn.fill{background:var(--ink);color:var(--bg)}
+.h{font-size:13px;font-weight:700;color:var(--soft);margin:24px 0 10px;display:flex;justify-content:space-between;gap:10px}
+.hint{font-size:13px;color:var(--soft);margin:4px 0 0}
 </style>
 <div class="wrap">
 <header class="top">
   <div class="num brand">313</div>
-  <div class="sync" id="sync"><span class="dot"></span><span id="syncTxt">Loading…</span></div>
+  <nav class="tabs hide" id="tabs">
+    <button data-tab="today">Today</button>
+    <button data-tab="compass">Compass</button>
+    <button data-tab="review">Review<span class="due hide" id="revDue"></span></button>
+  </nav>
+  <div class="sync"><span class="dot"></span><span id="syncTxt">Saved on this device</span></div>
 </header>
 
 <style>
@@ -57,9 +74,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .vows li{display:flex;gap:14px;align-items:baseline;font-size:18px;font-weight:600;border-bottom:1px solid var(--line);padding-bottom:14px}
 .vows li span{font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:22px;width:22px;color:var(--soft)}
 .field{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:20px}
-.field label{font-weight:600}
-input[type=date],input[type=text]{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:16px;min-height:44px}
-.big{display:block;width:100%;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px;padding:16px;border-radius:14px;min-height:52px}
+.field label{font-weight:600}.field input{width:auto}
 @media(max-width:760px){.onb{grid-template-columns:1fr;min-height:0}}
 </style>
 <section class="onb hide" id="onb">
@@ -72,16 +87,74 @@ input[type=date],input[type=text]{background:var(--card);border:1px solid var(--
       <li><span>1</span>No PMO</li>
       <li><span>2</span>45 minutes of physical activity, daily</li>
       <li><span>3</span>8 hours of work, Monday to Friday</li>
-      <li><span>4</span>Plan the day. Execute the plan.</li>
+      <li><span>4</span>Do one hard thing first. Plan tomorrow tonight.</li>
     </ol>
     <div class="field"><label for="startIn">Day 1</label><input type="date" id="startIn"></div>
-    <button class="big" id="beginBtn">Begin</button>
+    <button class="big" id="beginBtn">Next: set your compass</button>
   </div>
+</section>
+
+<style>
+.cmp{max-width:760px}
+.cmp h2{font-size:clamp(44px,7vw,72px);margin:0 0 6px}
+.cmp .lead{font-size:17px;margin:0 0 8px;max-width:58ch}
+.cmp label{display:block;font-weight:600;margin:18px 0 6px}
+.cmp label small{font-weight:400;color:var(--soft)}
+.cmp fieldset{border:0;border-top:1px solid var(--line);margin:28px 0 0;padding:4px 0 0}
+.cmp legend{font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:28px;padding:16px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chkline{display:flex;align-items:center;gap:12px;margin-top:16px;font-weight:600;min-height:44px}
+.chkline input{width:22px;height:22px;accent-color:var(--ink)}
+.save{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));margin-top:28px}
+.need{font-size:13px;color:var(--red);margin-top:8px}
+@media(max-width:520px){.two{grid-template-columns:1fr}}
+</style>
+<section class="cmp hide" id="compass">
+  <h2 class="num" id="cmpTitle">Your compass</h2>
+  <p class="lead muted" id="cmpLead">Discipline without direction just makes you efficient at a life you didn't choose. Write this once, re-read it every Sunday.</p>
+  <form id="cmpForm">
+    <fieldset><legend>Who you are becoming</legend>
+      <label for="c_identity">I am someone who… <small>(required)</small></label>
+      <input type="text" id="c_identity" maxlength="160" placeholder="keeps his word to himself, trains daily and does deep work">
+      <label for="c_why">Why these 313 days matter <small>(required)</small></label>
+      <textarea id="c_why" maxlength="500" placeholder="The reason you'll need on a bad day"></textarea>
+    </fieldset>
+    <fieldset><legend>In 3–5 years</legend>
+      <label for="c_health">Health and body</label><textarea id="c_health" maxlength="500"></textarea>
+      <label for="c_work">Work and craft</label><textarea id="c_work" maxlength="500"></textarea>
+      <label for="c_money">Money</label><textarea id="c_money" maxlength="500"></textarea>
+      <label for="c_people">Family, friends, relationships</label><textarea id="c_people" maxlength="500"></textarea>
+      <label for="c_self">Mind and character</label><textarea id="c_self" maxlength="500"></textarea>
+    </fieldset>
+    <fieldset><legend>This year</legend>
+      <label for="c_y1">Priority 1 <small>(required)</small></label><input type="text" id="c_y1" maxlength="140">
+      <label for="c_y2">Priority 2</label><input type="text" id="c_y2" maxlength="140">
+      <label for="c_y3">Priority 3</label><input type="text" id="c_y3" maxlength="140">
+      <label for="c_no">What I say no to <small>(the good things that are not the right things)</small></label><textarea id="c_no" maxlength="500"></textarea>
+    </fieldset>
+    <fieldset><legend>Foundations</legend>
+      <div class="two">
+        <div><label for="c_wake">Wake at</label><input type="time" id="c_wake"></div>
+        <div><label for="c_bed">In bed by</label><input type="time" id="c_bed"></div>
+      </div>
+      <label for="c_risk">My risky moments <small>(when slips usually happen)</small></label>
+      <input type="text" id="c_risk" maxlength="160" placeholder="Late night, alone, bored, after a stressful day">
+      <label for="c_urge">When the urge hits, I will… <small>(required)</small></label>
+      <input type="text" id="c_urge" maxlength="160" placeholder="Leave the room, 20 push-ups, cold shower, call a friend">
+      <label for="c_ally">The one person who holds me to this</label>
+      <input type="text" id="c_ally" maxlength="80">
+    </fieldset>
+    <div class="save"><button class="big" id="cmpSave">Save compass</button><div class="need hide" id="cmpNeed"></div></div>
+  </form>
 </section>
 
 <style>
 .main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:start}
 @media(max-width:900px){.main{grid-template-columns:1fr}}
+.idn{border-left:3px solid var(--ink);padding:2px 0 2px 14px;margin-bottom:22px}
+.idn b{display:block;font-size:17px;line-height:1.35}
+.idn span{font-size:14px;color:var(--soft)}
+.chg{font-size:14px;margin-top:6px}
 .hero{display:flex;align-items:flex-end;gap:10px}
 .hero .n{font-size:clamp(96px,14vw,150px)}
 .hero .of{font-size:34px;color:var(--soft);padding-bottom:10px}
@@ -93,33 +166,43 @@ input[type=date],input[type=text]{background:var(--card);border:1px solid var(--
 .nav .mid{text-align:center}
 .nav .lbl{font-weight:700;font-size:17px}
 .nav .back{font-size:13px;color:var(--soft);text-decoration:underline;min-height:24px}
-.pill{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;padding:5px 11px;border-radius:99px;margin:14px 0 18px;border:1px solid currentColor}
+.pill{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;padding:5px 11px;border-radius:99px;margin:14px 0 4px;border:1px solid currentColor}
 .pill.won{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pill.miss{color:var(--red)}
-.h{font-size:13px;font-weight:700;color:var(--soft);margin:22px 0 10px;display:flex;justify-content:space-between}
+.todo{font-size:13px;color:var(--soft);margin:6px 0 0}
 .row{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;min-height:62px;width:100%;text-align:left}
+.row.frog{border:2px solid var(--ink)}
 .chk{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--soft);display:grid;place-items:center;transition:background .15s}
 .chk.on{background:var(--ink);border-color:var(--ink)}
 .chk.on::after{content:"";width:9px;height:5px;border:2.5px solid var(--bg);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
 .row .t{flex:1}
 .row .t b{display:block;font-weight:600}
-.row .t small{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.row .t small{display:block;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
 .ctr{display:flex;gap:8px}
 .ctr button{width:44px;height:44px;border-radius:50%;background:var(--fut);font-size:20px;font-weight:600}
 .ctr button:disabled{opacity:.3;cursor:default}
 .row.off{opacity:.45}
+.row:disabled{cursor:default}
 .task .t{overflow-wrap:anywhere}
 .task.done .t{text-decoration:line-through;color:var(--soft)}
 .task .x{width:36px;height:36px;border-radius:50%;color:var(--soft);font-size:18px}
 .add{display:flex;gap:8px}
-.add input{flex:1}
-.add button{background:var(--ink);color:var(--bg);border-radius:12px;padding:0 18px;font-weight:700;min-height:44px}
+.add button{background:var(--ink);color:var(--bg);border-radius:12px;padding:0 18px;font-weight:700;min-height:44px;flex:none}
+.whens{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.whens label{font-size:13px;color:var(--soft);display:block;margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px;display:flex;align-items:center;gap:8px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.refl label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
+.lockcard{border:2px solid var(--ink);border-radius:16px;padding:18px;margin:16px 0}
+.lockcard b{font-size:18px;display:block;margin-bottom:4px}
+.lockcard p{margin:0 0 14px;color:var(--soft);font-size:15px}
 .lock{font-size:13px;color:var(--soft);margin-top:12px}
 .broken{border:1px solid var(--red);border-radius:14px;padding:16px;margin-bottom:20px}
 .broken b{color:var(--red)}
-.broken p{margin:4px 0 12px;font-size:15px;color:var(--soft)}
-.sbtn{border:1px solid var(--ink);border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px;min-height:44px}
-.sbtn.warn{border-color:var(--red);color:var(--red)}
+.broken p{margin:4px 0 10px;font-size:15px;color:var(--soft)}
+.broken label{display:block;font-size:14px;font-weight:600;margin:10px 0 5px}
+@media(max-width:420px){.whens{grid-template-columns:1fr}}
 </style>
 <section class="main hide" id="main">
   <div id="today"></div>
@@ -154,16 +237,34 @@ input[type=date],input[type=text]{background:var(--card);border:1px solid var(--
     <div class="range" id="range"></div>
     <div class="settings">
       <div class="tog"><span>Planned tasks must be finished to win the day</span><button class="sw" id="tcSw" role="switch" aria-label="Planned tasks must be finished"></button></div>
+      <div class="tog"><span>Evening shutdown required to win the day</span><button class="sw" id="sdSw" role="switch" aria-label="Evening shutdown required"></button></div>
       <div class="acts">
         <button class="sbtn" id="exportBtn">Download backup</button>
         <button class="sbtn" id="importBtn">Restore backup</button>
         <input type="file" id="importIn" accept=".json,application/json" class="hide">
-        <button class="sbtn warn" id="restartBtn">Restart from today</button>
         <button class="sbtn warn" id="eraseBtn">Erase everything</button>
       </div>
       <div class="muted" style="font-size:13px" id="backupNote">Today and yesterday can be logged. Older days lock. Your days live in this browser only — download a backup now and then.</div>
     </div>
   </aside>
+</section>
+
+<style>
+.rev{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.rev h2{font-size:clamp(44px,7vw,72px);margin:0 0 6px}
+.rev form label{display:block;font-weight:600;margin:16px 0 6px}
+.wk{display:flex;gap:6px;margin:14px 0 4px}
+.wk i{flex:1;height:34px;border-radius:8px;background:var(--fut);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:var(--soft)}
+.wk i.won{background:var(--ink);color:var(--bg)}.wk i.miss{background:var(--red);color:#fff}
+.cards{display:grid;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px}
+.card b{display:block;font-size:13px;color:var(--soft);font-weight:700;margin-bottom:4px}
+.card p{margin:2px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+@media(max-width:900px){.rev{grid-template-columns:1fr}}
+</style>
+<section class="rev hide" id="review">
+  <div id="revMain"></div>
+  <div id="revSide"></div>
 </section>
 
 <style>
@@ -185,7 +286,7 @@ input[type=date],input[type=text]{background:var(--card);border:1px solid var(--
 {
 const TOTAL=313, ACT=45, WORK=8, KEY='313-state-v1';
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parse=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
@@ -193,81 +294,124 @@ const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth()
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const diff=(a,b)=>Math.round((b-a)/864e5);
 const fmt=(d,o)=>d.toLocaleDateString(undefined,o||{day:'numeric',month:'short',year:'numeric'});
+const str=v=>typeof v==='string'?v:'';
 
-let S={meta:{start:null,attempt:1,best:0,tasksCount:true},days:{}};
-let sel=null, db=null, uid=null, confirmKey=null, confirmTimer=null;
+/* ---------- state ---------- */
+const CFIELDS=['identity','why','health','work','money','people','self','y1','y2','y3','no','wake','bed','risk','urge','ally'];
+function blankDay(){return{clean:false,act:0,work:0,tasks:[],hard:null,whenAct:'',whenWork:'',found:{bed:false,phone:false,morning:false},refl:{good:'',bad:'',lesson:''}}}
+function normDay(r){const b=blankDay();if(!r)return b;
+  return{clean:!!r.clean,act:+r.act||0,work:+r.work||0,
+    tasks:Array.isArray(r.tasks)?r.tasks.map(t=>({id:String(t.id),t:str(t.t),d:!!t.d})):[],
+    hard:r.hard&&str(r.hard.t)?{t:str(r.hard.t),d:!!r.hard.d}:null,
+    whenAct:str(r.whenAct),whenWork:str(r.whenWork),
+    found:{bed:!!r.found?.bed,phone:!!r.found?.phone,morning:!!r.found?.morning},
+    refl:{good:str(r.refl?.good),bad:str(r.refl?.bad),lesson:str(r.refl?.lesson)}}}
+function norm(x){
+  const N={meta:{start:null,attempt:1,best:0,tasksCount:true,shutdownReq:true},compass:{},days:{},reviews:{},slips:[]};
+  for(const f of CFIELDS)N.compass[f]='';
+  if(!x||typeof x!=='object')return N;
+  if(x.meta){N.meta={...N.meta,...x.meta};N.meta.attempt=+N.meta.attempt||1;N.meta.best=+N.meta.best||0}
+  for(const f of CFIELDS)N.compass[f]=str(x.compass?.[f]);
+  for(const [k,r] of Object.entries(x.days||{}))if(/^\d{4}-\d{2}-\d{2}$/.test(k))N.days[k]=normDay(r);
+  for(const [k,r] of Object.entries(x.reviews||{}))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&r)N.reviews[k]={wins:str(r.wins),leaks:str(r.leaks),hardest:str(r.hardest),change:str(r.change),at:str(r.at)};
+  if(Array.isArray(x.slips))N.slips=x.slips.map(s=>({day:+s.day||0,date:str(s.date),cause:str(s.cause),change:str(s.change)}));
+  return N;
+}
+let S=norm(null);
+try{S=norm(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}
+let sel=null, tab='today', confirmKey=null, confirmTimer=null, setupMode=false;
+let saveT=null;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('syncTxt').textContent='Could not save — storage full or blocked'}},250)}
 
-try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.meta)S=c}catch(e){}
-
+/* ---------- day logic ---------- */
 const start=()=>S.meta.start?parse(S.meta.start):null;
 const dateOf=n=>addDays(start(),n-1);
 const dayNum=d=>diff(start(),d)+1;
 const last=()=>dateOf(TOTAL);
 const isWork=d=>d.getDay()>0&&d.getDay()<6;
-const rec=d=>S.days[keyOf(d)]||{clean:false,act:0,work:0,tasks:[]};
+const rec=d=>S.days[keyOf(d)]||blankDay();
 const future=d=>d>today();
 const editable=d=>d<=today()&&d>=addDays(today(),-1);
-function complete(d){const r=rec(d);if(!r.clean||r.act<ACT)return false;if(isWork(d)&&r.work<WORK)return false;if(S.meta.tasksCount&&r.tasks.some(t=>!t.d))return false;return true}
+const isLast=d=>+d===+last();
+const compassReady=()=>!!(S.compass.identity.trim()&&S.compass.why.trim()&&S.compass.y1.trim()&&S.compass.urge.trim());
+function shutdownDone(d){const r=rec(d);const reflected=!!(r.refl.good.trim()||r.refl.bad.trim()||r.refl.lesson.trim());return reflected&&(isLast(d)||!!rec(addDays(d,1)).hard)}
+function rulesMet(d){const r=rec(d);return r.clean&&r.act>=ACT&&(!isWork(d)||r.work>=WORK)}
+function complete(d){const r=rec(d);
+  if(!rulesMet(d))return false;
+  if(!r.hard||!r.hard.d)return false;
+  if(S.meta.tasksCount&&r.tasks.some(t=>!t.d))return false;
+  if(S.meta.shutdownReq&&!shutdownDone(d))return false;
+  return true}
 function status(d){if(future(d))return'future';if(complete(d))return'won';return editable(d)?'open':'miss'}
 const all=()=>Array.from({length:TOTAL},(_,i)=>dateOf(i+1));
 const clamp=d=>{if(!start())return d;const s=start(),e=last();return d<s?s:d>e?e:d};
 
-/* ---------- saving ---------- */
-const pending=new Map(); let writing=false, flushT=null;
-function setSync(cls,txt){$('sync').className='sync '+cls;$('syncTxt').textContent=txt}
-function cache(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function queue(docId,body){pending.set(docId,body);cache();if(!db)return;setSync('','Saving…');clearTimeout(flushT);flushT=setTimeout(flush,500)}
-async function flush(){
-  if(writing||!db)return;writing=true;
-  try{
-    while(pending.size){
-      const [id,body]=pending.entries().next().value;pending.delete(id);
-      const ref=db.collection('data/users/'+uid).doc(id);
-      try{body===null?await ref.delete():await ref.set(body)}
-      catch(e){if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,800+Math.random()*800));try{body===null?await ref.delete():await ref.set(body)}catch(e2){throw e2}}else throw e}
-    }
-    setSync('ok','Synced to your Claude account');
-  }catch(e){setSync('bad','Saved on this device only');}
-  writing=false;
-}
-const saveMeta=()=>queue('meta',{...S.meta});
-function saveDay(d){const k=keyOf(d);queue('d-'+k,{key:k,...S.days[k]})}
-function edit(d,fn){const k=keyOf(d);const r=JSON.parse(JSON.stringify(rec(d)));fn(r);S.days[k]=r;saveDay(d);render()}
+/* ---------- weekly review ---------- */
+function lastSunday(){const t=today();const back=t.getDay()===0?7:t.getDay();return addDays(t,-back)}
+function reviewOverdue(){const s=start();if(!s)return null;const ls=lastSunday();if(ls<addDays(s,6))return null;return S.reviews[keyOf(ls)]?null:ls}
+function reviewTarget(){const o=reviewOverdue();if(o)return o;const t=today();if(t.getDay()===0&&start()&&t>=start()&&!S.reviews[keyOf(t)])return t;return null}
+function latestReview(){const ks=Object.keys(S.reviews).sort();return ks.length?{k:ks[ks.length-1],...S.reviews[ks[ks.length-1]]}:null}
 
 /* ---------- render ---------- */
+function show(id){for(const s of ['onb','compass','main','review','win'])$(s).classList.toggle('hide',s!==id)}
 function render(){
   const s=start();
-  $('onb').classList.toggle('hide',!!s);
-  if(!s){$('main').classList.add('hide');$('win').classList.add('hide');return}
+  $('tabs').classList.toggle('hide',!s||setupMode);
+  $('revDue').classList.toggle('hide',!reviewTarget());
+  if(!s&&!setupMode){show('onb');return}
+  if(setupMode||tab==='compass'){show('compass');fillCompass();return}
   const days=all(), st=days.map(status);
-  const won=st.filter(x=>x==='won').length, miss=st.filter(x=>x==='miss').length;
-  if(won===TOTAL){$('main').classList.add('hide');$('win').classList.remove('hide');$('winRange').textContent=fmt(s)+' → '+fmt(last());return}
-  $('win').classList.add('hide');$('main').classList.remove('hide');
+  const won=st.filter(x=>x==='won').length;
+  if(won===TOTAL){show('win');$('winRange').textContent=fmt(s)+' → '+fmt(last());return}
+  for(const b of document.querySelectorAll('[data-tab]'))b.classList.toggle('on',b.dataset.tab===tab);
+  if(tab==='review'){show('review');renderReview(days,st);return}
+  show('main');
   if(!sel)sel=clamp(today());
   renderToday(won,st);
+  const miss=st.filter(x=>x==='miss').length;
   $('stats').innerHTML=[[won,'won'],[TOTAL-won,'to go'],[miss,'missed'],[S.meta.attempt,'attempt'],[Math.max(S.meta.best,won),'best']].map(([v,l])=>`<div><b>${v}</b>${l}</div>`).join('');
   const t=keyOf(today()), sk=keyOf(sel);
   $('grid').innerHTML=days.map((d,i)=>{const k=keyOf(d);const c={won:'won',miss:'miss',open:'open',future:''}[st[i]];return `<button data-act="pick" data-k="${k}" class="${c}${k===t?' now':''}${k===sk?' sel':''}" title="Day ${i+1} · ${fmt(d,{weekday:'short',day:'numeric',month:'short'})}" aria-label="Day ${i+1}"></button>`}).join('');
   $('range').textContent=fmt(s)+' → '+fmt(last());
-  $('tcSw').classList.toggle('on',S.meta.tasksCount);$('tcSw').setAttribute('aria-checked',S.meta.tasksCount);
-  $('restartBtn').textContent=confirmKey==='restart'?'Tap again to restart':'Restart from today';
+  for(const [id,on] of [['tcSw',S.meta.tasksCount],['sdSw',S.meta.shutdownReq]]){$(id).classList.toggle('on',on);$(id).setAttribute('aria-checked',on)}
   $('eraseBtn').textContent=confirmKey==='erase'?'Tap again to erase all':'Erase everything';
 }
 
 function label(d){const t=today();if(+d===+t)return'Today';if(+d===+addDays(t,-1))return'Yesterday';if(+d===+addDays(t,1))return'Tomorrow';return fmt(d,{weekday:'long',day:'numeric',month:'short'})}
 const hrs=h=>Number.isInteger(h)?String(h):h.toFixed(1);
+const ck=on=>`<span class="chk${on?' on':''}"></span>`;
 
 function renderToday(won,st){
-  const d=sel, r=rec(d), ed=editable(d), fu=future(d), plan=ed||fu, n=dayNum(d), stt=status(d);
+  const d=sel, r=rec(d), ed=editable(d), fu=future(d), plan=ed||fu, n=dayNum(d), stt=status(d), C=S.compass;
+  const overdue=reviewOverdue();
+  const gateReview=!!overdue&&ed;
+  const gateHard=ed&&!r.hard;
+  const canAct=ed&&!gateReview&&!gateHard;
   const firstMiss=st.indexOf('miss');
   const pill={won:['won','DAY WON'],miss:['miss','MISSED'],future:['','PLANNING AHEAD'],open:['',+d===+today()?'IN PROGRESS':'GRACE PERIOD · finish before midnight']}[stt];
   const canPrev=+d>+start(), canNext=+d<+last();
-  const ck=on=>`<span class="chk${on?' on':''}"></span>`;
+  const lr=latestReview();
+
+  // what's left to win the day
+  const left=[];
+  if(stt==='open'){
+    if(!r.hard)left.push('set your hard thing');else if(!r.hard.d)left.push('finish your hard thing');
+    if(!r.clean)left.push('confirm No PMO');
+    if(r.act<ACT)left.push(`${ACT-r.act} more min of activity`);
+    if(isWork(d)&&r.work<WORK)left.push(`${hrs(WORK-r.work)} more hours of work`);
+    if(S.meta.tasksCount&&r.tasks.some(t=>!t.d))left.push('finish your plan');
+    if(S.meta.shutdownReq&&!shutdownDone(d))left.push('evening shutdown');
+  }
+
   const workRow=isWork(d)
-    ?`<div class="row">${ck(r.work>=WORK)}<div class="t"><b>Work</b><small>${hrs(r.work)} / ${WORK} hours</small></div><div class="ctr"><button data-act="work" data-v="-0.5" ${ed?'':'disabled'} aria-label="Less work">−</button><button data-act="work" data-v="0.5" ${ed?'':'disabled'} aria-label="More work">+</button></div></div>`
+    ?`<div class="row">${ck(r.work>=WORK)}<div class="t"><b>Work</b><small>${hrs(r.work)} / ${WORK} hours${r.whenWork?' · from '+esc(r.whenWork):''}</small></div><div class="ctr"><button data-act="work" data-v="-0.5" ${canAct?'':'disabled'} aria-label="Less work">−</button><button data-act="work" data-v="0.5" ${canAct?'':'disabled'} aria-label="More work">+</button></div></div>`
     :`<div class="row off">${ck(true)}<div class="t"><b>Work</b><small>Weekend — not required</small></div></div>`;
+
+  const tomorrow=addDays(d,1), tRec=rec(tomorrow), hasTomorrow=!isLast(d);
+
   $('today').innerHTML=`
-    ${firstMiss>=0?`<div class="broken"><b>Chain broken on Day ${firstMiss+1}</b><p>A win needs all ${TOTAL} days. Start again from Day 1 today.</p><button class="sbtn warn" data-act="restart">${confirmKey==='restart'?'Tap again to restart':'Restart from today'}</button></div>`:''}
+    ${C.identity?`<div class="idn"><b>I am someone who ${esc(C.identity.replace(/^i am someone who\s*/i,''))}</b><span>${esc(C.why)}</span>${lr&&lr.change?`<div class="chg"><b style="display:inline;font-size:14px">This week I'm changing:</b> ${esc(lr.change)}</div>`:''}</div>`:''}
+    ${firstMiss>=0?brokenCard(firstMiss+1):''}
     <div class="hero"><span class="num n">${Math.max(n,1)}</span><span class="num of">/ ${TOTAL}</span></div>
     <div class="bar"><i style="width:${(won/TOTAL*100).toFixed(2)}%"></i></div>
     <div class="muted" style="font-size:14px">${won} won · ${TOTAL-won} to go</div>
@@ -275,60 +419,155 @@ function renderToday(won,st){
       <div class="mid"><div class="lbl">${esc(label(d))}</div>${+d!==+clamp(today())?'<button class="back" data-act="home">Back to today</button>':`<div class="muted" style="font-size:13px">${fmt(d,{weekday:'long'})}</div>`}</div>
       <button class="arr" data-act="step" data-v="1" ${canNext?'':'disabled'} aria-label="Next day">›</button></div>
     <span class="pill ${pill[0]}">${pill[1]}</span>
+    ${left.length?`<div class="todo">Left to win today: ${left.join(' · ')}</div>`:''}
+
+    ${gateReview?`<div class="lockcard"><b>Weekly review overdue</b><p>Today stays locked until you look back at the week ending ${fmt(overdue,{weekday:'short',day:'numeric',month:'short'})}. Fifteen minutes.</p><button class="sbtn fill" data-act="goreview">Do the review</button></div>`:''}
+
+    <div class="h"><span>One hard thing — do it first</span></div>
+    ${r.hard
+      ?`<div class="row frog${r.hard.d?' task done':' task'}"><button data-act="hdone" ${ed&&!gateReview?'':'disabled'} aria-label="Mark hard thing done">${ck(r.hard.d)}</button><div class="t">${esc(r.hard.t)}</div>${plan&&!r.hard.d?`<button class="x" data-act="hdel" aria-label="Change hard thing">×</button>`:''}</div>`
+      :plan?`<form class="add" data-form="hard"><input type="text" name="v" placeholder="The task you're avoiding most" maxlength="140" autocomplete="off"><button>Set</button></form>${gateHard&&!gateReview?'<p class="hint">Rules unlock once today\'s hard thing is set.</p>':''}`
+      :'<div class="muted">No hard thing was set.</div>'}
+
     <div class="h"><span>Rules</span></div>
-    <button class="row" data-act="clean" ${ed?'':'disabled'}>${ck(r.clean)}<div class="t"><b>No PMO</b><small>${r.clean?'Clean today':ed?'Tap to confirm':'Not confirmed'}</small></div></button>
-    <div class="row">${ck(r.act>=ACT)}<div class="t"><b>Physical activity</b><small>${r.act} / ${ACT} minutes</small></div><div class="ctr"><button data-act="act" data-v="-15" ${ed?'':'disabled'} aria-label="Less activity">−</button><button data-act="act" data-v="15" ${ed?'':'disabled'} aria-label="More activity">+</button></div></div>
+    <button class="row" data-act="clean" ${canAct?'':'disabled'}>${ck(r.clean)}<div class="t"><b>No PMO</b><small>${r.clean?'Clean today':canAct?'Tap to confirm at day\'s end':'Not confirmed'}</small>${C.urge&&!r.clean?`<small>When the urge hits: ${esc(C.urge)}</small>`:''}</div></button>
+    <div class="row">${ck(r.act>=ACT)}<div class="t"><b>Physical activity</b><small>${r.act} / ${ACT} minutes${r.whenAct?' · at '+esc(r.whenAct):''}</small></div><div class="ctr"><button data-act="act" data-v="-15" ${canAct?'':'disabled'} aria-label="Less activity">−</button><button data-act="act" data-v="15" ${canAct?'':'disabled'} aria-label="More activity">+</button></div></div>
     ${workRow}
+
     <div class="h"><span>Plan</span><span>${S.meta.tasksCount?'must finish':'optional'}</span></div>
+    ${plan?`<div class="whens"><div><label for="wa">Activity at</label><input type="time" id="wa" data-when="whenAct" value="${esc(r.whenAct)}"></div>${isWork(d)?`<div><label for="ww">Deep work from</label><input type="time" id="ww" data-when="whenWork" value="${esc(r.whenWork)}"></div>`:''}</div>`:''}
     ${r.tasks.length===0&&!plan?'<div class="muted">Nothing was planned.</div>':''}
-    ${r.tasks.map(t=>`<div class="row task${t.d?' done':''}"><button data-act="tdone" data-id="${esc(t.id)}" ${ed?'':'disabled'} aria-label="Mark done">${ck(t.d)}</button><div class="t">${esc(t.t)}</div>${plan?`<button class="x" data-act="tdel" data-id="${esc(t.id)}" aria-label="Remove">×</button>`:''}</div>`).join('')}
-    ${plan?`<form class="add" id="addF"><input type="text" id="addIn" placeholder="${fu?'Plan ahead…':'Add to the plan…'}" autocomplete="off" maxlength="140"><button>Add</button></form>`:''}
+    ${r.tasks.map(t=>`<div class="row task${t.d?' done':''}"><button data-act="tdone" data-id="${esc(t.id)}" ${ed&&!gateReview?'':'disabled'} aria-label="Mark done">${ck(t.d)}</button><div class="t">${esc(t.t)}</div>${plan?`<button class="x" data-act="tdel" data-id="${esc(t.id)}" aria-label="Remove">×</button>`:''}</div>`).join('')}
+    ${plan?`<form class="add" data-form="task"><input type="text" name="v" placeholder="${fu?'Plan ahead…':'Add to the plan…'}" autocomplete="off" maxlength="140"><button>Add</button></form>`:''}
+
+    <div class="h"><span>Foundations</span><span>not required</span></div>
+    <div class="chips">
+      <button class="chip${r.found.bed?' on':''}" data-act="found" data-k="bed" ${ed?'':'disabled'}>In bed by ${esc(C.bed||'bedtime')}</button>
+      <button class="chip${r.found.phone?' on':''}" data-act="found" data-k="phone" ${ed?'':'disabled'}>Phone slept outside bedroom</button>
+      <button class="chip${r.found.morning?' on':''}" data-act="found" data-k="morning" ${ed?'':'disabled'}>No phone first hour</button>
+    </div>
+
+    <div class="h"><span>Evening shutdown</span><span>${S.meta.shutdownReq?'required':'optional'} · ${shutdownDone(d)?'done':'not done'}</span></div>
+    ${ed||(!fu&&(r.refl.good||r.refl.bad||r.refl.lesson))?`<div class="refl">
+      <label for="rg">What went well?</label><textarea id="rg" data-refl="good" maxlength="600" ${ed?'':'readonly'}>${esc(r.refl.good)}</textarea>
+      <label for="rb">What didn't — and why?</label><textarea id="rb" data-refl="bad" maxlength="600" ${ed?'':'readonly'}>${esc(r.refl.bad)}</textarea>
+      <label for="rl">One lesson</label><textarea id="rl" data-refl="lesson" maxlength="600" ${ed?'':'readonly'}>${esc(r.refl.lesson)}</textarea>
+      ${hasTomorrow&&ed?`<label>Tomorrow's hard thing</label>${tRec.hard?`<div class="row frog task"><span class="chk"></span><div class="t">${esc(tRec.hard.t)}</div><button class="sbtn" data-act="gotomorrow">Plan tomorrow</button></div>`:`<form class="add" data-form="tomhard"><input type="text" name="v" placeholder="Decide it tonight" maxlength="140" autocomplete="off"><button>Set</button></form>`}`:''}
+    </div>`:fu?'<div class="muted">Opens on the day.</div>':'<div class="muted">No reflection was written.</div>'}
     ${!ed&&!fu?'<div class="lock">This day is locked.</div>':''}`;
 }
 
-/* ---------- actions ---------- */
-function arm(k){confirmKey=k;clearTimeout(confirmTimer);confirmTimer=setTimeout(()=>{confirmKey=null;render()},4000);render()}
-function restart(){const won=all().filter(d=>status(d)==='won').length;S.meta.best=Math.max(S.meta.best,won);S.meta.attempt++;S.meta.start=keyOf(today());sel=today();confirmKey=null;saveMeta();render()}
-async function erase(){
-  const ids=['meta',...Object.keys(S.days).map(k=>'d-'+k)];
-  S={meta:{start:null,attempt:1,best:0,tasksCount:true},days:{}};sel=null;confirmKey=null;
-  ids.forEach(id=>queue(id,null));render();
+function brokenCard(day){
+  return `<form class="broken" data-form="slip"><b>Chain broken on Day ${day}</b><p>Don't wait for Monday. Look at what happened, change one thing, restart today.</p>
+    <label for="sc">What led to it?</label><input type="text" id="sc" name="cause" maxlength="200" required>
+    <label for="sh">What I'll change in my setup</label><input type="text" id="sh" name="change" maxlength="200" required>
+    <button class="sbtn warn" style="margin-top:12px">Restart from Day 1 today</button></form>`;
 }
+
+function renderReview(days,st){
+  const tgt=reviewTarget(), C=S.compass;
+  let main='';
+  if(tgt){
+    const mon=addDays(tgt,-6);
+    const wk=Array.from({length:7},(_,i)=>{const d=addDays(mon,i);const inR=start()&&d>=start()&&d<=last();const s=inR?status(d):'';return `<i class="${s==='won'?'won':s==='miss'?'miss':''}">${'MTWTFSS'[i]}</i>`}).join('');
+    const wonW=Array.from({length:7},(_,i)=>addDays(mon,i)).filter(d=>start()&&d>=start()&&d<=last()&&status(d)==='won').length;
+    main=`<h2 class="num">Weekly review</h2><p class="muted" style="margin:0">Week of ${fmt(mon,{day:'numeric',month:'short'})} – ${fmt(tgt,{day:'numeric',month:'short'})} · ${wonW} of 7 days won</p>
+    <div class="wk">${wk}</div>
+    <form data-form="review">
+      <label for="rw">Wins — what did I plan and actually do?</label><textarea id="rw" name="wins" maxlength="800" required></textarea>
+      <label for="rk">Where did my time and energy leak?</label><textarea id="rk" name="leaks" maxlength="800" required></textarea>
+      <label for="rh">Which day was hardest, and why?</label><textarea id="rh" name="hardest" maxlength="800"></textarea>
+      <label for="rc">The one thing I'll change next week</label><input type="text" id="rc" name="change" maxlength="160" required>
+      <button class="big" style="margin-top:20px">Save review</button>
+    </form>`;
+  }else{
+    const t=today();const next=addDays(t,(7-t.getDay())%7||7);
+    main=`<h2 class="num">Weekly review</h2><p class="muted">Next review: ${fmt(next,{weekday:'long',day:'numeric',month:'short'})}. Every Sunday you look back at the week; if it's still not done by Monday, Today locks until it is.</p>`;
+  }
+  const hist=Object.keys(S.reviews).sort().reverse().slice(0,8).map(k=>{const r=S.reviews[k];return `<div class="card"><b>Week ending ${fmt(parse(k),{day:'numeric',month:'short'})}</b>${r.change?`<p><strong>Change:</strong> ${esc(r.change)}</p>`:''}${r.wins?`<p class="muted">${esc(r.wins)}</p>`:''}</div>`}).join('');
+  const slips=S.slips.slice().reverse().slice(0,6).map(s=>`<div class="card"><b>Slip · Day ${s.day} · ${esc(s.date)}</b><p>${esc(s.cause)}</p><p class="muted">Changed: ${esc(s.change)}</p></div>`).join('');
+  main+=hist?`<div class="h"><span>Past reviews</span></div><div class="cards">${hist}</div>`:'';
+  main+=slips?`<div class="h"><span>Slips and what changed</span></div><div class="cards">${slips}</div>`:'';
+  $('revMain').innerHTML=main;
+  const yr=[C.y1,C.y2,C.y3].filter(Boolean);
+  $('revSide').innerHTML=`<div class="h" style="margin-top:8px"><span>Re-read your compass</span><button class="sbtn" data-tab="compass" style="min-height:36px;padding:6px 12px">Edit</button></div><div class="cards">
+    ${C.identity?`<div class="card"><b>I am someone who</b><p>${esc(C.identity.replace(/^i am someone who\s*/i,''))}</p></div>`:''}
+    ${C.why?`<div class="card"><b>Why</b><p>${esc(C.why)}</p></div>`:''}
+    ${yr.length?`<div class="card"><b>This year</b>${yr.map((y,i)=>`<p>${i+1}. ${esc(y)}</p>`).join('')}</div>`:''}
+    ${C.no?`<div class="card"><b>I say no to</b><p>${esc(C.no)}</p></div>`:''}
+    ${[['health','Health'],['work','Work'],['money','Money'],['people','Relationships'],['self','Mind and character']].filter(([f])=>C[f]).map(([f,l])=>`<div class="card"><b>${l} in 3–5 years</b><p>${esc(C[f])}</p></div>`).join('')}
+    ${C.risk||C.urge?`<div class="card"><b>Risky moments → plan</b><p>${esc(C.risk)}${C.risk&&C.urge?' → ':''}${esc(C.urge)}</p></div>`:''}
+    ${C.ally?`<div class="card"><b>Holds me to it</b><p>${esc(C.ally)}</p></div>`:''}
+  </div>`;
+}
+
+function fillCompass(){
+  for(const f of CFIELDS){const el=$('c_'+f);if(el&&document.activeElement!==el)el.value=S.compass[f]}
+  $('cmpTitle').textContent=setupMode?'Set your compass':'Your compass';
+  $('cmpSave').textContent=setupMode?'Save and start Day 1':'Save compass';
+  $('cmpNeed').classList.add('hide');
+}
+
+/* ---------- actions ---------- */
+function edit(d,fn,quiet){const k=keyOf(d);const r=normDay(JSON.parse(JSON.stringify(rec(d))));fn(r);S.days[k]=r;save();if(!quiet)render()}
+function restart(){const won=all().filter(d=>status(d)==='won').length;S.meta.best=Math.max(S.meta.best,won);S.meta.attempt++;S.meta.start=keyOf(today());sel=today();confirmKey=null;save();render()}
+function arm(k){confirmKey=k;clearTimeout(confirmTimer);confirmTimer=setTimeout(()=>{confirmKey=null;render()},4000);render()}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
 document.addEventListener('click',e=>{
+  const tb=e.target.closest('[data-tab]');
+  if(tb){e.preventDefault();tab=tb.dataset.tab;if(tab==='today')sel=null;render();window.scrollTo(0,0);return}
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
   const a=b.dataset.act, v=parseFloat(b.dataset.v);
   if(a==='step'){sel=clamp(addDays(sel,v));render()}
   else if(a==='home'){sel=clamp(today());render()}
-  else if(a==='pick'){sel=parse(b.dataset.k);render()}
+  else if(a==='pick'){sel=parse(b.dataset.k);render();if(innerWidth<900)window.scrollTo({top:0,behavior:'smooth'})}
   else if(a==='clean')edit(sel,r=>r.clean=!r.clean);
   else if(a==='act')edit(sel,r=>r.act=Math.min(600,Math.max(0,r.act+v)));
   else if(a==='work')edit(sel,r=>r.work=Math.min(16,Math.max(0,r.work+v)));
   else if(a==='tdone')edit(sel,r=>{const t=r.tasks.find(x=>x.id===b.dataset.id);if(t)t.d=!t.d});
   else if(a==='tdel')edit(sel,r=>r.tasks=r.tasks.filter(x=>x.id!==b.dataset.id));
-  else if(a==='restart'){confirmKey==='restart'?restart():arm('restart')}
+  else if(a==='hdone')edit(sel,r=>{if(r.hard)r.hard.d=!r.hard.d});
+  else if(a==='hdel')edit(sel,r=>r.hard=null);
+  else if(a==='found')edit(sel,r=>r.found[b.dataset.k]=!r.found[b.dataset.k]);
+  else if(a==='goreview'){tab='review';render();window.scrollTo(0,0)}
+  else if(a==='gotomorrow'){sel=clamp(addDays(sel,1));render();window.scrollTo(0,0)}
 });
 document.addEventListener('submit',e=>{
-  if(e.target.id!=='addF')return;e.preventDefault();
-  const t=$('addIn').value.trim();if(!t)return;
-  edit(sel,r=>r.tasks.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,d:false}));
-  $('addIn')?.focus();
+  const f=e.target, kind=f.dataset.form;if(!kind)return;e.preventDefault();
+  const val=n=>(f.elements[n]?.value||'').trim();
+  if(kind==='task'){const t=val('v');if(!t)return;edit(sel,r=>r.tasks.push({id:newId(),t,d:false}));document.querySelector('[data-form=task] input')?.focus()}
+  else if(kind==='hard'){const t=val('v');if(!t)return;edit(sel,r=>r.hard={t,d:false})}
+  else if(kind==='tomhard'){const t=val('v');if(!t)return;edit(addDays(sel,1),r=>r.hard={t,d:false})}
+  else if(kind==='slip'){const cause=val('cause'),change=val('change');if(!cause||!change)return;
+    const fm=all().findIndex(d=>status(d)==='miss');S.slips.push({day:fm+1,date:fmt(today()),cause,change});restart()}
+  else if(kind==='review'){const tgt=reviewTarget();if(!tgt)return;
+    S.reviews[keyOf(tgt)]={wins:val('wins'),leaks:val('leaks'),hardest:val('hardest'),change:val('change'),at:new Date().toISOString()};
+    save();tab='today';sel=null;render();window.scrollTo(0,0)}
 });
-$('restartBtn').onclick=()=>confirmKey==='restart'?restart():arm('restart');
-$('eraseBtn').onclick=()=>confirmKey==='erase'?erase():arm('erase');
+// text fields that save without re-rendering (keeps the keyboard up)
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.refl){const k=t.dataset.refl;edit(sel,r=>r.refl[k]=t.value,true)}
+  else if(t.dataset.when){const k=t.dataset.when;edit(sel,r=>r[k]=t.value,true)}
+});
+
+$('cmpForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  for(const f of CFIELDS)S.compass[f]=($('c_'+f).value||'').trim();
+  save();
+  if(!compassReady()){const n=$('cmpNeed');n.textContent='Fill in the four required fields: who you are becoming, why, priority 1, and your urge plan.';n.classList.remove('hide');return}
+  if(setupMode){setupMode=false;S.meta.start=S.meta.pendingStart||keyOf(today());delete S.meta.pendingStart;save()}
+  tab='today';sel=null;render();window.scrollTo(0,0);
+});
+$('eraseBtn').onclick=()=>{if(confirmKey==='erase'){S=norm(null);sel=null;confirmKey=null;tab='today';save();render()}else arm('erase')};
 $('againBtn').onclick=restart;
-$('tcSw').onclick=()=>{S.meta.tasksCount=!S.meta.tasksCount;saveMeta();render()};
+$('tcSw').onclick=()=>{S.meta.tasksCount=!S.meta.tasksCount;save();render()};
+$('sdSw').onclick=()=>{S.meta.shutdownReq=!S.meta.shutdownReq;save();render()};
 $('startIn').value=keyOf(today());$('startIn').min=keyOf(today());
-$('beginBtn').onclick=()=>{const v=$('startIn').value;const d=v?parse(v):today();S.meta.start=keyOf(d<today()?today():d);sel=null;saveMeta();render()};
+$('beginBtn').onclick=()=>{const v=$('startIn').value;const d=v?parse(v):today();S.meta.pendingStart=keyOf(d<today()?today():d);setupMode=true;save();render();window.scrollTo(0,0)};
 
-/* refresh when the date rolls over */
-let lastDay=keyOf(today());
-setInterval(()=>{const k=keyOf(today());if(k!==lastDay){lastDay=k;sel=null;render()}},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){const k=keyOf(today());if(k!==lastDay){lastDay=k;sel=null}render()}});
-
-render();
-
-/* ---------- backup + offline ---------- */
-setSync('ok','Saved on this device');
+/* backup */
 $('exportBtn').onclick=()=>{
   const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='313-backup-'+keyOf(today())+'.json';
@@ -337,16 +576,19 @@ $('exportBtn').onclick=()=>{
 $('importBtn').onclick=()=>$('importIn').click();
 $('importIn').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
-  try{
-    const x=JSON.parse(await f.text());
-    if(!x||!x.meta||typeof x.days!=='object')throw 0;
-    const N={meta:{start:null,attempt:1,best:0,tasksCount:true,...x.meta},days:{}};
-    for(const [k,r] of Object.entries(x.days)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!r)continue;
-      N.days[k]={clean:!!r.clean,act:+r.act||0,work:+r.work||0,tasks:Array.isArray(r.tasks)?r.tasks.map(t=>({id:String(t.id),t:String(t.t),d:!!t.d})):[]}}
-    S=N;sel=null;cache();render();$('backupNote').textContent='Backup restored.';
-  }catch(err){$('backupNote').textContent='That file is not a 313 backup.'}
+  try{const x=JSON.parse(await f.text());if(!x||!x.meta||typeof x.days!=='object')throw 0;S=norm(x);sel=null;save();render();$('backupNote').textContent='Backup restored.'}
+  catch(err){$('backupNote').textContent='That file is not a 313 backup.'}
   e.target.value='';
 };
+
+/* existing users who started before the compass existed: ask once */
+if(S.meta.start&&!compassReady()){tab='compass'}
+
+let lastDay=keyOf(today());
+setInterval(()=>{const k=keyOf(today());if(k!==lastDay){lastDay=k;sel=null;render()}},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){const k=keyOf(today());if(k!==lastDay){lastDay=k;sel=null}if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render()}});
+
+render();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

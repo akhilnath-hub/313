@@ -1,5 +1,5 @@
 // Keeps 313 working offline. Bump VERSION after you change index.html.
-const VERSION = '313-v1';
+const VERSION = '313-v2';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
